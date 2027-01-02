@@ -24,7 +24,6 @@ class MuseoJugadorPanel extends StatefulWidget {
 class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
   late Future<PatrimonioJugador> _datos = leerPatrimonioJugador(widget.db);
   bool _comprando = false;
-  final _limites = <SalaMuseoJugador, int>{};
 
   Future<void> _ampliar(SalaMuseoJugador sala, int nivel) async {
     if (_comprando) return;
@@ -188,7 +187,9 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
     final proximo = nivel < SalaMuseoJugador.precios.length
         ? SalaMuseoJugador.precios[nivel] : null;
     final piezas = _piezas(textos, sala, widget.registro.leyendas);
-    final limite = nivel == 3 ? (_limites[sala] ?? 30) : const [0, 3, 10][nivel];
+    // La tarjeta de la sala tiene un ClipPath: no debe crecer con toda la
+    // colección. En nivel 3 el resto se consulta en una lista virtualizada.
+    final limite = const [0, 3, 10, 10][nivel];
     final expuestas = piezas.take(limite).toList();
     final salaFama = sala == SalaMuseoJugador.fama;
     final metal = metalMuseoJugador(nivel == 0 ? 1 : nivel);
@@ -214,7 +215,7 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
             nivel == 0
                 ? '${textos.museoAbrirJugador} · ${_dinero(proximo!)}'
                 : '${textos.museoNivelJugador} $nivel / 3 · '
-                    '${expuestas.length} / ${piezas.length} ${textos.museoPiezasJugador.toLowerCase()}',
+                    '${nivel == 3 ? piezas.length : expuestas.length} / ${piezas.length} ${textos.museoPiezasJugador.toLowerCase()}',
             style: TextStyle(color: e.textoTenue),
           ),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
@@ -247,14 +248,15 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
                   piezas.any((x) => x.prima != null))
                 _balanceInternacional(context, piezas),
               if (piezas.isEmpty) Text(textos.museoSinPiezasJugador),
+              if (nivel == 3 && piezas.length > expuestas.length)
+                TextButton.icon(
+                  onPressed: () => _abrirGaleria(context, sala, nivel, piezas),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: Text('${textos.museoPiezasJugador} · ${piezas.length}'),
+                ),
               for (final pieza in expuestas)
                 _exposicion(context, sala, nivel, pieza),
             ],
-            if (nivel == 3 && piezas.length > expuestas.length)
-              TextButton(
-                onPressed: () => setState(() => _limites[sala] = limite + 30),
-                child: Text('${textos.museoPiezasJugador} +30'),
-              ),
             const SizedBox(height: 10),
             if (proximo != null)
               Container(
@@ -296,6 +298,41 @@ class _MuseoJugadorPanelState extends State<MuseoJugadorPanel> {
       ),
     );
   }
+
+  /// En la galería solo se construyen y pintan las vitrinas cercanas a la
+  /// pantalla, sin envolver toda la colección en un recorte gigante.
+  Future<void> _abrirGaleria(BuildContext context, SalaMuseoJugador sala,
+      int nivel, List<_Pieza> piezas) => Navigator.of(context).push<void>(
+    MaterialPageRoute(builder: (context) {
+      final textos = t(context);
+      final e = Estilo.de(context);
+      return Scaffold(
+        backgroundColor: e.fondo,
+        appBar: BarraNeutraAppBar(titulo: _nombreSala(textos, sala)),
+        body: SafeArea(child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView.builder(
+            key: ValueKey('galeria-museo-${sala.name}'),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            itemCount: piezas.length + 1,
+            itemBuilder: (context, indice) {
+              if (indice == 0) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${textos.museoPiezasJugador} · ${piezas.length}',
+                      style: titular(e, tamano: 20)),
+                    if (sala == SalaMuseoJugador.internacional &&
+                        piezas.any((p) => p.prima != null))
+                      _balanceInternacional(context, piezas),
+                  ]);
+              }
+              return _exposicion(context, sala, nivel, piezas[indice - 1]);
+            },
+          ),
+        ))),
+      );
+    }),
+  );
 
   Widget _balanceInternacional(BuildContext context, List<_Pieza> piezas) {
     final textos = t(context);

@@ -121,6 +121,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('la sala internacional con 53 piezas abre una galería ligera y conserva el patrimonio',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final coleccion = ResumenJugadorGlobal.fromJson(jugador.toJson()
+      ..['vitrinaTorneos'] = [
+        for (var i = 0; i < 53; i++)
+          TorneoMuseoJugador('mundial', 'grupos', 2000 + i,
+            prima: 2000000).toJson(),
+      ]);
+    await tester.runAsync(() async {
+      await guardarResumenJugadorGlobal(db, coleccion);
+      for (var nivel = 1; nivel <= 3; nivel++) {
+        expect(await ampliarSalaMuseoJugador(db, SalaMuseoJugador.internacional, nivel),
+            ResultadoCompraLegado.comprado);
+      }
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: MuseoJugadorPanel(db: db, registro: RegistroJugadores([coleccion])),
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    final listaMuseo = find.byType(Scrollable).first;
+    final sala = find.text('Sala internacional');
+    await tester.scrollUntilVisible(sala, 320, scrollable: listaMuseo);
+    await tester.tap(sala);
+    await tester.pumpAndSettle();
+    final vitrinas = find.byKey(const ValueKey('vitrina-internacional-3'));
+    expect(vitrinas, findsNWidgets(10));
+    final boton = find.text('Piezas expuestas · 53');
+    await tester.scrollUntilVisible(boton.hitTestable(), 160, scrollable: listaMuseo);
+    await tester.pumpAndSettle();
+    await tester.tap(boton);
+    await tester.pumpAndSettle();
+    final galeria = find.byKey(const ValueKey('galeria-museo-internacional'));
+    expect(galeria, findsOneWidget);
+    expect(find.textContaining('2052'), findsOneWidget);
+    expect(vitrinas.evaluate().length, lessThan(53));
+    final scroll = find.descendant(of: galeria, matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.textContaining('2000').hitTestable(), 400,
+      scrollable: scroll, maxScrolls: 80);
+    expect(find.textContaining('2000'), findsOneWidget);
+    expect(vitrinas.evaluate().length, lessThan(53));
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(galeria, findsNothing);
+    await tester.runAsync(() async {
+      final patrimonio = await leerPatrimonioJugador(db);
+      expect(patrimonio.nivelSala(SalaMuseoJugador.internacional), 3);
+      expect(patrimonio.disponible, 1250000000);
+      expect((await leerRegistroJugadores(db)).leyendas.single.torneosExpuestos.length, 53);
+    });
+  });
+
   testWidgets('las 24 vitrinas tienen tamaños de nivel distintos sin desbordamientos',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
