@@ -55,6 +55,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('los avisos de logro con acción desaparecen sin pulsarlos', (tester) async {
+    final logro = LogroJugadorDesbloqueado.deMetrica(const ProgresoLogroJugador(
+      global: true, metrica: MetricaLogroJugador.puntos, objetivo: 50000, llevas: 60000,
+    ));
+    for (final varios in [false, true]) {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: Builder(builder: (context) => TextButton(
+          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(varios
+              ? avisoVariosLogrosJugador(t(context), [logro, logro], onPressed: () {})
+              : avisoLogroJugador(t(context), logro, onPressed: () {})),
+          child: const Text('Activar aviso'),
+        )),
+      )));
+      await tester.tap(find.text('Activar aviso'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    }
+  });
+
   testWidgets('la hazaña de carrera se abre expandida en su apartado', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

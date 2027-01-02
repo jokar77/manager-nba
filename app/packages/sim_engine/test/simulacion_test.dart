@@ -220,6 +220,11 @@ void main() {
         final boxscore =
             simularPartido(local: local, visitante: visitante, seed: seed);
         final numProrrogas = boxscore.parcialesLocal.length - 4;
+        for (final stats in [boxscore.statsLocal, boxscore.statsVisitante]) {
+          expect(stats.fold<int>(0, (n, j) => n + j.minutos),
+              240 + 25 * numProrrogas);
+          expect(stats.every((j) => j.minutos <= 48 + 5 * numProrrogas), isTrue);
+        }
         if (numProrrogas >= 1) conProrroga++;
         if (numProrrogas >= 2) conSegundaProrroga++;
       }

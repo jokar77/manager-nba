@@ -101,6 +101,8 @@ class EstadoCarrera {
   final int media;
   final int potencial;
   final String? equipoNba;
+  /// Último club profesional de una carrera ya retirada, leído del historial.
+  final String? ultimoEquipo;
   final int? jugadorId;
   final int temporadaNba;
 
@@ -134,6 +136,7 @@ class EstadoCarrera {
     required this.jugadorId,
     required this.temporadaNba,
     required this.cadenciaAnios,
+    this.ultimoEquipo,
     this.salario,
     this.aniosContrato,
     this.puestoDraft,
@@ -153,6 +156,12 @@ Future<EstadoCarrera?> leerPartidaCarrera(AppDatabase db) async {
           ..where((t) => t.id.equals(fila.jugadorId!)))
         .getSingleOrNull();
     if (jugador != null) {
+      final ultima = jugador.retirado
+          ? await (db.select(db.historialEstadisticasJugador)
+              ..where((t) => t.jugadorId.equals(jugador.id))
+              ..orderBy([(t) => OrderingTerm.desc(t.temporada)])
+              ..limit(1)).getSingleOrNull()
+          : null;
       return EstadoCarrera(
         apellido: fila.apellido,
         dorsal: jugador.dorsal ?? fila.dorsal,
@@ -164,6 +173,7 @@ Future<EstadoCarrera?> leerPartidaCarrera(AppDatabase db) async {
         media: jugador.media,
         potencial: jugador.potencial,
         equipoNba: jugador.retirado ? null : jugador.equipo,
+        ultimoEquipo: ultima?.equipo,
         jugadorId: jugador.id,
         temporadaNba: fila.temporadaNba,
         cadenciaAnios: fila.cadenciaAnios,

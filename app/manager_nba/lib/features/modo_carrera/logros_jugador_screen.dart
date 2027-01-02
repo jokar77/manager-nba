@@ -573,6 +573,9 @@ String tituloLogroJugador(Textos textos, LogroJugadorDesbloqueado logro) {
 SnackBar avisoLogroJugador(Textos textos, LogroJugadorDesbloqueado logro, {
   required VoidCallback onPressed,
 }) => SnackBar(
+  persist: false,
+  duration: const Duration(seconds: 5),
+  showCloseIcon: true,
   content: Text('${textos.logroConseguido(1)}\n'
     '${tituloLogroJugador(textos, logro)} · '
     '${logro.global ? textos.logrosGlobalesJugador : textos.logrosPorCarreraJugador}'),
@@ -584,6 +587,9 @@ SnackBar avisoLogroJugador(Textos textos, LogroJugadorDesbloqueado logro, {
 SnackBar avisoVariosLogrosJugador(Textos textos, List<LogroJugadorDesbloqueado> logros, {
   required VoidCallback onPressed,
 }) => SnackBar(
+  persist: false,
+  duration: const Duration(seconds: 5),
+  showCloseIcon: true,
   content: Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,

@@ -2035,7 +2035,7 @@ class TextosEn extends Textos {
   String get reservadoJugador => 'Reserved';
 
   @override
-  String get ingresosBrutosJugador => 'Salary earned';
+  String get ingresosBrutosJugador => 'Total earnings';
 
   @override
   String get fisioterapiaJugador => 'Physiotherapy';

@@ -1961,7 +1961,7 @@ class TextosZh extends Textos {
   String get reservadoJugador => '已预约';
 
   @override
-  String get ingresosBrutosJugador => '已领取薪资';
+  String get ingresosBrutosJugador => '总收入';
 
   @override
   String get fisioterapiaJugador => '物理治疗';

@@ -1130,9 +1130,12 @@ class _FichaDeSlot extends StatelessWidget {
   Widget _deCarrera(BuildContext context, EstadoCarrera carrera) {
     final e = Estilo.de(context);
     final textos = t(context);
-    final dondeVa = carrera.equipoNba != null
-        ? infoDe(carrera.equipoNba!).nombreCompleto
-        : carrera.organizacionActual ?? textos.crearJugadorTitulo;
+    final retirada = carrera.fase == FaseCarrera.retirado;
+    final dondeVa = retirada
+        ? textos.carreraRetiradaTitulo
+        : carrera.equipoNba != null
+            ? infoDe(carrera.equipoNba!).nombreCompleto
+            : carrera.organizacionActual ?? textos.crearJugadorTitulo;
 
     return PanelCortado(
       fondo: e.panel,
@@ -1160,6 +1163,10 @@ class _FichaDeSlot extends StatelessWidget {
                   Text(dondeVa,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: e.textoTenue)),
+                  if (retirada && carrera.ultimoEquipo != null)
+                    Text(infoDe(carrera.ultimoEquipo!).nombreCompleto,
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: e.textoTenue)),
                 ],
               ),

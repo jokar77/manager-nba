@@ -421,6 +421,8 @@ void main() {
 
     final estado = await leerPartidaCarrera(db);
     expect(estado!.fase, FaseCarrera.retirado);
+    expect(estado.equipoNba, isNull);
+    expect(estado.ultimoEquipo, resumen.equipo);
 
     final historial = await (db.select(db.historialEstadisticasJugador)
           ..where((t) => t.jugadorId.equals(jugadorId)))

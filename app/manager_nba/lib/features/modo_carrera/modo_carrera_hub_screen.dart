@@ -47,6 +47,8 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
   late EstadoCarrera _estado = widget.estadoInicial;
   bool _avanzando = false;
   final _logrosNuevos = <LogroJugadorDesbloqueado>[];
+  // Este mensajero vive solo en la carrera, no en el menú ni otros modos.
+  final _avisosCarrera = GlobalKey<ScaffoldMessengerState>();
   final _rng = Random();
   late Future<List<FilaLineaDeTiempo>> _lineaDeTiempo =
       leerLineaDeTiempo(widget.db);
@@ -85,7 +87,11 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
                   onPressed: () => _accionar(() => _abrirLogrosJugador(logro: nuevos.single)))
               : avisoVariosLogrosJugador(textos, nuevos,
                   onPressed: () => _accionar(() => _elegirLogroNuevo(nuevos)));
-          ScaffoldMessenger.of(context).showSnackBar(aviso);
+          if (ModalRoute.of(context)?.isCurrent ?? true) {
+            _avisosCarrera.currentState
+              ?..clearSnackBars()
+              ..showSnackBar(aviso);
+          }
         }
       }
       _logrosNuevos.clear();
@@ -128,7 +134,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
       ));
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        _avisosCarrera.currentState?.showSnackBar(SnackBar(
           content: Text(t(context).noSePudoCargarResumen(error.toString())),
         ));
       }
@@ -154,7 +160,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
         _logrosNuevos.addAll(await sincronizarYObtenerLogrosJugador(widget.db, compartido));
       } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          _avisosCarrera.currentState?.showSnackBar(SnackBar(
             content: Text(t(context).noSePudoCargarResumen(error.toString())),
           ));
         }
@@ -614,7 +620,9 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
     final e = Estilo.de(context);
     final textos = t(context);
 
-    return Scaffold(
+    return ScaffoldMessenger(
+      key: _avisosCarrera,
+      child: Scaffold(
       backgroundColor: e.fondo,
       appBar: BarraNeutraAppBar(
         titulo: '${_estado.apellido} #${_estado.dorsal}',
@@ -675,6 +683,7 @@ class _ModoCarreraHubScreenState extends State<ModoCarreraHubScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -113,8 +113,8 @@ Boxscore simularPartido({
     equipoVisitante: visitante.nombre,
     marcadorLocal: marcadorLocal,
     marcadorVisitante: marcadorVisitante,
-    statsLocal: _statsEquipo(local, marcadorLocal, random),
-    statsVisitante: _statsEquipo(visitante, marcadorVisitante, random),
+    statsLocal: _statsEquipo(local, marcadorLocal, random, prorrogasLocal.length),
+    statsVisitante: _statsEquipo(visitante, marcadorVisitante, random, prorrogasVisitante.length),
     parcialesLocal: [
       ..._dividirEnCuartos(marcadorRegulacionLocal, random),
       ...prorrogasLocal,
@@ -388,9 +388,17 @@ List<EstadisticasJugador> _statsEquipo(
   EquipoPartido equipo,
   int marcadorEquipo,
   Random random,
+  int prorrogas,
 ) {
   final activos = equipo.jugadoresActivos;
   if (activos.isEmpty) return [];
+  // La rotación configurada sigue siendo de 240 minutos. En cada prórroga
+  // cierran los cinco jugadores con más minutos; cada uno suma cinco.
+  final cierre = prorrogas == 0 ? <JugadorEnPartido>{} :
+      ((activos.toList()..sort((a, b) {
+        final porMinutos = b.minutos.compareTo(a.minutos);
+        return porMinutos != 0 ? porMinutos : a.jugador.id.compareTo(b.jugador.id);
+      })).take(5).toSet());
 
   final pesosPuntos = <JugadorEnPartido, double>{};
   for (final jep in activos) {
@@ -463,7 +471,7 @@ List<EstadisticasJugador> _statsEquipo(
     return EstadisticasJugador(
       jugadorId: j.id,
       nombreFicticio: j.nombreFicticio,
-      minutos: jep.minutos,
+      minutos: jep.minutos + (cierre.contains(jep) ? 5 * prorrogas : 0),
       puntos: puntosPorJugador[jep]!,
       asistencias: asistencias,
       rebotes: rebotes,

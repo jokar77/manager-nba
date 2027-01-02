@@ -2060,7 +2060,7 @@ class TextosFr extends Textos {
   String get reservadoJugador => 'Réservé';
 
   @override
-  String get ingresosBrutosJugador => 'Salaires perçus';
+  String get ingresosBrutosJugador => 'Revenus totaux';
 
   @override
   String get fisioterapiaJugador => 'Kinésithérapie';
