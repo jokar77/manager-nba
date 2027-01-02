@@ -181,12 +181,9 @@ void main() {
   });
 
   group('proximoInicioDeTemporada', () {
-    test('siempre cae un 22 de octubre, hoy o en el futuro', () {
-      final fecha = proximoInicioDeTemporada();
-      expect(fecha.month, 10);
-      expect(fecha.day, 22);
-      expect(fecha.isBefore(DateTime.now().subtract(const Duration(days: 1))),
-          isFalse);
+    test('es el 22 de octubre del año de las plantillas, sea hoy el día que sea',
+        () {
+      expect(proximoInicioDeTemporada(), DateTime(2026, 10, 22));
     });
   });
 

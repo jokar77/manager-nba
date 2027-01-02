@@ -27,16 +27,14 @@ class CalendarioGenerado {
   const CalendarioGenerado({required this.partidos, required this.eventos});
 }
 
-/// El 22 de octubre más próximo a partir de hoy (si ya pasó este año, el
-/// del año que viene) — fecha de inicio de temporada realista.
-DateTime proximoInicioDeTemporada() {
-  final ahora = DateTime.now();
-  var fecha = DateTime(ahora.year, 10, 22);
-  if (fecha.isBefore(DateTime(ahora.year, ahora.month, ahora.day))) {
-    fecha = DateTime(ahora.year + 1, 10, 22);
-  }
-  return fecha;
-}
+/// El año en que arranca una partida nueva. Va con las plantillas de
+/// `assets/data`, no con el reloj: con la fecha del día, a partir del 23 de
+/// octubre las partidas nuevas se saltaban un año con los mismos jugadores.
+/// Se sube a mano cuando se actualizan las plantillas.
+const anioDeLasPlantillas = 2026;
+
+/// El primer día de la primera temporada de una partida nueva.
+DateTime proximoInicioDeTemporada() => DateTime(anioDeLasPlantillas, 10, 22);
 
 DateTime _primerDiaDeLaSemana(int anio, int mes, int diaSemana) {
   var fecha = DateTime(anio, mes, 1);
